@@ -1,3 +1,4 @@
+
 const authServices = require('../services/authServices');
 
 const sendTokenCookie = (res, token) => {
@@ -5,15 +6,15 @@ const sendTokenCookie = (res, token) => {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 24 * 60 * 60 * 1000 // 1 day
+        maxAge: 24 * 60 * 60 * 1000
     });
-}
+};
 
 const registerUserController = async (req, res, next) => {
     try {
         const { username, email, password, role } = req.body;
 
-        const userData = await authServices.registerUser({
+        const user = await authServices.registerUser({
             name: username,
             email,
             password,
@@ -21,8 +22,9 @@ const registerUserController = async (req, res, next) => {
         });
 
         res.status(201).json({
-            message: "User registered successfully",
-            user: userData
+            success: true,
+            message: 'User registered successfully',
+            user
         });
 
     } catch (error) {
@@ -34,14 +36,18 @@ const loginUserController = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        const result = await authServices.loginUser({
+        const { user, token } = await authServices.loginUser({
             email,
             password
         });
 
+        sendTokenCookie(res, token);
+
         res.status(200).json({
-            message: "Login successful",
-            ...result
+            success: true,
+            message: 'Login successful',
+            user,
+            token
         });
 
     } catch (error) {
