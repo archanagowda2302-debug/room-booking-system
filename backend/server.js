@@ -1,17 +1,17 @@
+require('dotenv').config();
 
 const express = require('express');
-const dotenv = require('dotenv');
 const cors = require('cors');
-const mongoose = require('mongoose');
-const cookieParser = require('cookie-parser');
 
-dotenv.config({ path: './.env' });
+const connectDB = require('./config/db');
 
-console.log("ENV PATH:", process.cwd());
-console.log("JWT EXPIRY:", process.env.JWT_EXPIRY_DATE);
+const authRoutes = require('./routes/authRoute');
+const roomRoutes = require('./routes/roomRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+
+const errorHandler = require('./middleware/errorMiddleware');
 
 const app = express();
-
 
 app.use(cors({
     origin: 'http://localhost:5173',
@@ -19,44 +19,30 @@ app.use(cors({
 }));
 
 app.use(express.json());
-app.use(cookieParser());
 
-
-const authRoutes = require('./routes/authRoutes');
-const { errorHandler } = require('./middleware/errorMiddleware');
-
-app.use('/api/auth', authRoutes);
-
-app.get('/', (req, res) => {
-    res.status(200).send('Server is running healthy!');
-});
-
+// Health check
 app.get('/health', (req, res) => {
     res.status(200).json({
-        status: 'OK',
-        message: 'Server is running healthy'
+        message: 'Room Booking API is running'
     });
 });
 
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/rooms', roomRoutes);
+app.use('/api/bookings', bookingRoutes);
 
+// Error middleware
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-
 const startServer = async () => {
-    try {
-        await mongoose.connect(process.env.MONGO_URI);
+    await connectDB();
 
-        console.log('MongoDB connected successfully');
-
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.log('MongoDB connection failed:', error.message);
-    }
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 };
 
 startServer();
