@@ -13,8 +13,13 @@ const errorHandler = require('./middleware/errorMiddleware');
 
 const app = express();
 
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://room-booking-frontend-project.onrender.com'
+];
+
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: allowedOrigins,
     credentials: true
 }));
 
@@ -35,7 +40,7 @@ app.use('/api/bookings', bookingRoutes);
 // Error middleware
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
     await connectDB();
